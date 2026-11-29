@@ -9,8 +9,8 @@ html,body{height:100%;overflow:hidden;background:var(--frame);user-select:none;-
 #bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.18)}
 :root[data-theme=dark] #scrim{background:rgba(0,0,0,.38)}
-[hidden]{display:none!important}
-.glass{position:fixed;background:var(--ground);border:1px solid var(--hairline);border-radius:14px;color:var(--ink)}.fade{animation:in .16s ease-out both}
+:root{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}#dlg *{scrollbar-width:thin;scrollbar-color:rgba(127,127,127,.5) transparent}[hidden]{display:none!important}
+.glass{scrollbar-width:thin;position:fixed;background:var(--ground);border:1px solid var(--hairline);border-radius:14px;color:var(--ink)}.fade{animation:in .16s ease-out both}
 @keyframes in{from{opacity:0;transform:translateX(-50%) translateY(-6px) scale(.985)}to{opacity:1;transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.fade,#dlg.fade{animation:none}}
 
@@ -203,7 +203,7 @@ function general(c) {
   const ci = el('<input type="text" placeholder="https://example.com/?q=%s">'); ci.value = S.customEngine || ''; ci.onchange = () => save('customEngine', ci.value.trim()).then(() => { ci.value = S.customEngine || ''; eng.value = S.searchEngine; });
   custom = row('Custom search address (%s for the words)', 'Used when the search engine is Custom', ci); custom.style.display = S.searchEngine === 'custom' ? '' : 'none';
   const side = selectCtl('tabsSide', [['left', 'Down the left'], ['top', 'Across the top']]);
-  const w = el('<input type="range" min="180" max="420" step="4">'); w.value = S.sidebarWidth; w.oninput = () => save('sidebarWidth', parseInt(w.value, 10));
+  const w = el('<input type="range" min="248" max="420" step="4">'); w.value = S.sidebarWidth; w.oninput = () => save('sidebarWidth', parseInt(w.value, 10));
   c.appendChild(grp('Searching', [row('Search engine', 'Used for anything typed that isn\'t an address', eng), custom]));
   c.appendChild(grp('Appearance', [row('Appearance', 'Follow Windows, or choose', selectCtl('appearance', [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']])),
     row('Accent colour', 'Used for the progress bar, switches and highlights', selectCtl('accent', [['system', 'Windows accent'], ['blue', 'Blue'], ['purple', 'Purple'], ['green', 'Green'], ['orange', 'Orange'], ['red', 'Red'], ['graphite', 'Graphite']])),
@@ -221,10 +221,10 @@ function general(c) {
   c.appendChild(grp('Downloads', [row('Save files to', A.downloads || '', btn('Open folder', () => rpc('downloads'))), row('Downloads button', 'In the sidebar footer, next to the menu', btn('Show panel', () => { post({ a: 'close' }); rpc('openpanel', { name: 'downloads' }); }))]));
 }
 function privacy(c) {
-  c.appendChild(grp('Blocking', [row('Shield', 'Blocks ads and trackers with filter lists', sw('shield')), row('EasyList', 'The standard list of ad filters. Updated weekly', sw('listEasyList')), row('EasyPrivacy', 'Blocks trackers and analytics. Updated weekly', sw('listPrivacy')), row('Extended hosts list', 'Also use the StevenBlack hosts list, downloaded once a week from GitHub. Takes effect next launch', sw('extendedShield')),
+  c.appendChild(grp('Blocking', [row('Shield', 'Blocks ads and trackers with filter lists', sw('shield')), row('EasyList', 'The standard list of ad filters. Updated weekly', sw('listEasyList')), row('EasyPrivacy', 'Blocks trackers and analytics. Updated weekly', sw('listPrivacy')), row('Extended hosts list', 'Also use the StevenBlack hosts list, downloaded once a week from GitHub', sw('extendedShield')),
     row('Clean links', 'Remove tracking parameters (utm_*, fbclid, gclid ...) from addresses you open or copy', sw('cleanLinks'))]));
   const off = (S.shieldPaused || []).map(h => row(h, 'Shield is off here', btn('Turn on', async () => { S.shieldPaused = await rpc('shield.resume', { host: h }); show('privacy'); })));
-  c.appendChild(off.length ? grp('Blocker is off on', off) : grp('Blocker is off on', [row('No sites', 'Use Menu, Pause Shield on this site, to switch it off for a site that breaks')]));
+  c.appendChild(off.length ? grp('Shield is paused on', off) : grp('Shield is paused on', [row('No sites', 'Use Menu, Pause Shield on this site, to switch it off for a site that breaks')]));
   const hid = (A.hidden || []).map(s => row(s.host, s.count + ' hidden', btn('Show again', async () => { A.hidden = await rpc('veils.show', { host: s.host }); show('privacy'); })));
   c.appendChild(hid.length ? grp('Hidden elements', hid) : grp('Hidden elements', [row('Nothing hidden', 'Use Menu, Hide Something (Ctrl+Shift+H), then click what to hide')]));
   c.appendChild(grp('Authenticator', [row('Authenticator', 'One-time codes, encrypted with your Windows account (Ctrl+Shift+A)', btn('Open', () => rpc('openpage', { name: 'authenticator.html' }))), row('Hide the sidebar button', 'The key button next to the menu', sw('authenticatorHidden'))]));
