@@ -22,7 +22,7 @@ type Settings struct {
 	SidebarFolded bool   `json:"sidebarFolded"`
 	SidebarWidth  int    `json:"sidebarWidth"`
 	CleanLinks    bool   `json:"cleanLinks"`
-	AuthPinned    bool   `json:"authenticatorPinned"` // the Authenticator button in the sidebar footer
+	AuthHidden    bool   `json:"authenticatorHidden"` // hide the Authenticator button in the sidebar footer (shown by default)
 	Accent        string `json:"accent"`              // system | blue | purple | green | orange | red | graphite
 	VoiceLang     string `json:"voiceLang"`           // en | auto
 	VoiceQuality  string `json:"voiceQuality"`        // fast | better
@@ -101,8 +101,8 @@ func (s Settings) Normalize() Settings {
 	if s.TabsSide != "top" {
 		s.TabsSide = "left"
 	}
-	if s.SidebarWidth < 180 {
-		s.SidebarWidth = 180
+	if s.SidebarWidth < 248 { // narrower than the menu is wide
+		s.SidebarWidth = 248
 	}
 	if s.SidebarWidth > 420 {
 		s.SidebarWidth = 420

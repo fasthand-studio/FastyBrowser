@@ -296,8 +296,8 @@ func (a *app) dragSidebar(widthPx int, live bool) {
 		return
 	}
 	dip := int(float64(widthPx) / a.scale)
-	if dip < 180 {
-		dip = 180
+	if dip < 248 {
+		dip = 248
 	}
 	if dip > 420 {
 		dip = 420
@@ -398,7 +398,7 @@ func (a *app) syncChrome() {
 			st.CanBack, st.CanForward = t.canBack, t.canFwd
 		}
 	}
-	st.AuthPinned = a.settings.AuthPinned
+	st.AuthPinned = !a.settings.AuthHidden
 	st.DlBusy = a.dlBusy
 	if t := a.active; t != nil && t.kind == kindPage {
 		st.PausedHere = a.shieldPausedFor(t)
@@ -415,10 +415,7 @@ func (a *app) syncIfShieldChanged() {
 }
 
 func (a *app) setWindowTitle() {
-	title := "Fasty"
-	if a.active != nil && a.active.title != "" {
-		title = a.active.title + " - Fasty"
-	}
+	title := "" // nothing in the title bar: only the icon and the window buttons
 	procSetWindowTextW.Call(a.hwnd, uintptr(unsafe.Pointer(utf16(title))))
 }
 

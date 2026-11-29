@@ -9,7 +9,7 @@ public class PW {
   public struct R { public int L, T, Rt, B; }
 }
 '@
-$p = Get-Process $ProcessName | Select-Object -First 1
+$p = Get-Process $ProcessName | Where-Object { $_.Path -like "*\dist\fasty.exe" } | Select-Object -First 1
 $p.Refresh()
 $r = New-Object PW+R
 [PW]::GetWindowRect($p.MainWindowHandle, [ref]$r) | Out-Null

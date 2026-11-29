@@ -52,7 +52,7 @@ current Arch). Full steps and package names: [docs/install.md](docs/install.md).
 
 ### Windows
 
-Fasty 1.5.1 for Windows 10 and 11 (x64) lives in [`windows/`](windows/). It is a separate Go module that
+Fasty 1.6.0 for Windows 10 and 11 (x64) lives in [`windows/`](windows/). It is a separate Go module that
 draws pages with Microsoft Edge WebView2 inside the same window design as Linux, so it does not use WebKit
 and does not change anything on Linux. It adds offline voice search and checks GitHub for updates, and is
 still missing some Linux features (extensions and others). Download the installer from the

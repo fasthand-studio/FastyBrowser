@@ -68,6 +68,7 @@ func startSelfTestServer() (string, error) {
 	page("/b", "<!doctype html><title>Beta</title><h1>Beta</h1>")
 	page("/c", "<!doctype html><title>Gamma</title><h1>Gamma</h1>")
 	page("/article", stArticle())
+		page("/video", stVideoPage)
 	mux.HandleFunc("/ok.gif", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(204) })
 	go http.Serve(ln, mux)
 	return fmt.Sprintf("http://127.0.0.1:%d", port), nil
@@ -354,6 +355,21 @@ func (a *app) beginSelfTest(base string) {
 					return true
 				}
 				return a.wsess != nil && a.wsess.got > SampleRate*2
+			}},
+		{name: "video plays: H.264 is supported and a recorded clip actually advances", wait: 25 * time.Second,
+			do: func(a *app) { a.newTab(kindPage, st.base+"/video", false) },
+			check: func(a *app) bool {
+				for _, t := range a.tabs {
+					if strings.HasPrefix(t.title, "video:") {
+						log.Println("video check:", t.title)
+						ok := strings.Contains(t.title, "webm=ok") && !strings.Contains(t.title, "h264=;")
+						if ok {
+							a.closeTab(t)
+						}
+						return ok
+					}
+				}
+				return false
 			}},
 		{name: "hiding an element hides it on that site and it can be shown again", wait: 14 * time.Second,
 			do: func(a *app) { a.hideOverlay(); a.activate(tabWith(a, "Alpha")) },

@@ -1,7 +1,7 @@
 # Fasty for Windows
 
 The Windows build lives in `windows/`. It is a separate Go module (`fastybrowser-windows`), so the Linux
-build in `src/` is not touched by it and does not need it. Current version: **1.5.1**.
+build in `src/` is not touched by it and does not need it. Current version: **1.6.0**.
 
 ## What it is
 
@@ -94,7 +94,7 @@ spellcheck switches, the Authenticator's PIN, import and export, passkey managem
 
 ## Tested
 
-`fasty.exe --selftest` starts the real app against a local web server and checks 34 things: page loading and
+`fasty.exe --selftest` starts the real app against a local web server and checks 35 things: page loading and
 titles, Shield blocking, `window.open`, address input, back and forward, `javascript:` input being searched,
 the Spotlight and its page snapshot, suggestions, opening from Spotlight in a new tab and in the current
 tab, reading mode, bookmarks, history, bookmark import, the Authenticator (code and encrypted file), pinning,
