@@ -15,7 +15,9 @@ html,body{height:100%;overflow:hidden;background:var(--frame);user-select:none;-
 @media (prefers-reduced-motion:reduce){.fade,#dlg.fade{animation:none}}
 
 /* ---- Spotlight ---- */
-#spot{left:50%;top:15vh;transform:translateX(-50%);width:min(680px,92vw);padding:6px;max-height:72vh;display:flex;flex-direction:column}
+#spot{left:50%;top:12vh;transform:translateX(-50%);width:min(620px,92vw);padding:6px;max-height:72vh;display:flex;flex-direction:column;border-radius:30px}
+#spot .entry{min-height:56px;padding:0 8px 0 20px}#spot .entry .lead{display:none}#spot .entry input{font-size:16px}#spot .entry .mic{border-radius:999px;width:40px;height:40px}
+#spot .chip{display:none}#spot.private .chip{display:inline-block}#spot .sug{border-radius:20px}#hint{display:none}
 .entry{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 6px 0 12px}
 .entry .lead{color:var(--muted);flex:none}
 .private .entry .lead,.private .chip{color:var(--private)}

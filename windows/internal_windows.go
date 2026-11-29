@@ -218,7 +218,7 @@ func (a *app) rpcReply(s *sink, m pageMsg, res any) {
 	s.eval("window.fastyReply&&window.fastyReply(" + id + "," + string(b) + ")")
 }
 
-const appVersion = "1.4.1"
+const appVersion = "1.5.0"
 
 // ---- Reading mode (the Linux build's reader.js, run through WebView2) ---------------------------
 

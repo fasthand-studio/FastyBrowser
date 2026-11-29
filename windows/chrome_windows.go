@@ -376,6 +376,10 @@ func (a *app) syncChrome() {
 		Settings: chromeSettings{a.settings.TabsSide, a.settings.SidebarFolded, a.settings.SidebarWidth},
 	}
 	for _, t := range a.tabs {
+		// The empty-state search page is not listed as a tab: with nothing open the sidebar stays empty.
+		if len(a.tabs) == 1 && t.kind == kindInternal && t.page == "newtab.html" && !t.pinned {
+			continue
+		}
 		title := t.title
 		url := t.url
 		if t.kind == kindInternal {

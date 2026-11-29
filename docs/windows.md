@@ -1,7 +1,7 @@
 # Fasty for Windows
 
 The Windows build lives in `windows/`. It is a separate Go module (`fastybrowser-windows`), so the Linux
-build in `src/` is not touched by it and does not need it. Current version: **1.4.1**.
+build in `src/` is not touched by it and does not need it. Current version: **1.5.0**.
 
 ## What it is
 

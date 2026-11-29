@@ -60,10 +60,25 @@ func modelDir() string {
 	return filepath.Join(local, "FastyBrowser", "voice")
 }
 
-func modelPath(m ModelSpec) string { return filepath.Join(modelDir(), m.File) }
+// bundledModel is the copy that comes with the installer (whisper\models next to fasty.exe), so the
+// default English model needs no download.
+func bundledModel(m ModelSpec) string {
+	p := filepath.Join(whisperDir(), "models", m.File)
+	if fi, err := os.Stat(p); err == nil && fi.Size() == m.Size {
+		return p
+	}
+	return ""
+}
+
+func modelPath(m ModelSpec) string {
+	if p := bundledModel(m); p != "" {
+		return p
+	}
+	return filepath.Join(modelDir(), m.File)
+}
 
 // modelReady is true when the model file is there with the right size. Its checksum was verified
-// when it was downloaded.
+// when it was downloaded, or at build time for the bundled one.
 func modelReady(m ModelSpec) bool {
 	fi, err := os.Stat(modelPath(m))
 	return err == nil && fi.Size() == m.Size

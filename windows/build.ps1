@@ -3,7 +3,7 @@
 #   .\build.ps1 -Installer -Zip       also build dist\installer\Fasty-Setup-<ver>-x64.exe and the zip
 #   .\build.ps1 -SelfTest             also run the in-app self-test (opens a window for ~30 s)
 param(
-  [string]$Version = "1.4.1",
+  [string]$Version = "1.5.0",
   [switch]$Installer,
   [switch]$Zip,
   [switch]$SelfTest
@@ -48,7 +48,19 @@ if (-not (Test-Path "$wDir\whisper-server.exe")) {
   if ($lic -notmatch "MIT License") { throw "unexpected whisper.cpp license text" }
   Set-Content "$wDir\LICENSE-whisper.cpp.txt" $lic -Encoding utf8
 }
-"{0} files in dist\whisper" -f (Get-ChildItem $wDir).Count
+
+# The default English model ships inside the installer so voice search works at once, offline.
+$mFile = "ggml-base.en-q5_1.bin"
+$mSha = "4baf70dd0d7c4247ba2b81fafd9c01005ac77c2f9ef064e00dcf195d0e2fdd2f"
+$mPath = "$wDir\models\$mFile"
+if (-not (Test-Path $mPath)) {
+  New-Item -ItemType Directory -Force "$wDir\models" | Out-Null
+  $mCache = "dist\cache\$mFile"
+  if (-not (Test-Path $mCache)) { Invoke-WebRequest -UseBasicParsing "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/$mFile" -OutFile $mCache }
+  if ((Get-FileHash $mCache -Algorithm SHA256).Hash.ToLower() -ne $mSha) { Remove-Item $mCache; throw "speech model does not match its pinned checksum" }
+  Copy-Item $mCache $mPath
+}
+"{0} files in dist\whisper" -f (Get-ChildItem $wDir -Recurse -File).Count
 if ($SelfTest) {
   Write-Host "== self-test"
   $p = Start-Process dist\fasty.exe -ArgumentList "--selftest" -PassThru
