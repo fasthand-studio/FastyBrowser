@@ -180,6 +180,7 @@ type overlayParams struct {
 	Private bool   `json:"private"`
 	Voice   bool   `json:"voice"`
 	Section string `json:"section"`
+	Center  int    `json:"center"` // middle of the page area, in CSS pixels; 0 = middle of the window
 }
 
 // showOverlay snapshots the window and shows the overlay over it.
@@ -202,6 +203,9 @@ func (a *app) showOverlay(p overlayParams) {
 	o.mode, o.private = p.Mode, p.Private
 	p.Theme = a.themeName()
 	p.Accent = a.accentHex()
+	if r := a.rects().page; r.Right > r.Left && !a.fullscreen {
+		p.Center = int(float64(r.Left+r.Right) / 2 / a.scale)
+	}
 	if p.Mode == "address" && p.URL == "" && a.active != nil && a.active.kind == kindPage {
 		p.URL = DisplayURL(a.active.url)
 	}

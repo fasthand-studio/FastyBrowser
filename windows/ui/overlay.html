@@ -114,7 +114,7 @@ window.fastyOverlayHide = () => { stopVoice(); $('spot').hidden = $('dlg').hidde
 /* ---------- Spotlight ---------- */
 const CHIP = { newtab: 'New tab', address: 'This tab', switch: 'Switch tab' };
 function openSpot(p) {
-  const s = $('spot'); s.hidden = false; s.classList.remove('fade'); void s.offsetWidth; s.classList.add('fade');
+  const s = $('spot'); s.style.left = p.center ? p.center + 'px' : '50%'; s.hidden = false; s.classList.remove('fade'); void s.offsetWidth; s.classList.add('fade');
   s.classList.toggle('private', priv);
   $('lead').innerHTML = mode === 'switch' ? icon.tab : icon.search;
   $('chip').textContent = priv && mode === 'newtab' ? 'Private tab' : (CHIP[mode] || '');

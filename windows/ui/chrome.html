@@ -18,13 +18,13 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:
 .nav-button{min-width:28px;height:28px;border-radius:7px;color:var(--muted);display:grid;place-items:center}
 .nav-button:hover:not(:disabled){color:var(--ink);background:var(--side-hover)}
 .nav-button:disabled{opacity:.35;cursor:default}
-.field{position:relative;display:flex;align-items:center;gap:2px;height:34px;border-radius:9px;background:var(--side-wash);padding:0 4px 0 8px}
-.field:focus-within{background:var(--ground);outline:1px solid var(--hairline)}
-.field .lead{color:var(--muted);margin-right:2px;flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center}
+.field{position:relative;display:flex;align-items:center;gap:2px;height:38px;border-radius:999px;background:var(--side-wash);border:1px solid transparent;padding:0 6px 0 12px;box-sizing:border-box}
+.field:focus-within{background:var(--ground);border-color:var(--hairline)}
+.field .lead{color:var(--muted);margin-right:2px;flex:none;width:26px;height:26px;border-radius:999px;display:grid;place-items:center}
 .field .lead:hover{color:var(--ink);background:rgba(127,127,127,.16)}
 .field input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:13.5px;outline:0;-webkit-user-select:text;user-select:text}
 .field input::placeholder{color:var(--muted)}
-.field .fbtn{width:26px;height:26px;border-radius:7px;color:var(--muted);display:grid;place-items:center;flex:none}
+.field .fbtn{width:28px;height:28px;border-radius:999px;color:var(--muted);display:grid;place-items:center;flex:none}
 .field .fbtn:hover{color:var(--ink);background:alpha(0)}
 .field .fbtn:hover{background:rgba(127,127,127,.16)}
 .field .fbtn.on{color:var(--accent)}
