@@ -3,7 +3,7 @@
 #   .\build.ps1 -Installer -Zip       also build dist\installer\Fasty-Setup-<ver>-x64.exe and the zip
 #   .\build.ps1 -SelfTest             also run the in-app self-test (opens a window for ~30 s)
 param(
-  [string]$Version = "1.3.0",
+  [string]$Version = "1.4.0",
   [switch]$Installer,
   [switch]$Zip,
   [switch]$SelfTest
@@ -27,6 +27,28 @@ New-Item -ItemType Directory -Force dist | Out-Null
 go build -trimpath -ldflags "-s -w -H windowsgui" -o dist\fasty.exe .
 "{0:N1} MB" -f ((Get-Item dist\fasty.exe).Length / 1MB)
 
+
+Write-Host "== speech engine (whisper.cpp, MIT, pinned)"
+# Voice search runs the open Whisper model on this PC. The engine is the official whisper.cpp Windows
+# build; the download is checked against a pinned SHA-256 and only the files Fasty uses are kept.
+$wTag = "b5907"
+$wSha = "ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b"
+$wDir = "dist\whisper"
+if (-not (Test-Path "$wDir\whisper-server.exe")) {
+  New-Item -ItemType Directory -Force dist\cache | Out-Null
+  $wZip = "dist\cache\whisper-bin-x64-$wTag.zip"
+  if (-not (Test-Path $wZip)) { Invoke-WebRequest -UseBasicParsing "https://github.com/ggml-org/whisper.cpp/releases/download/$wTag/whisper-bin-x64.zip" -OutFile $wZip }
+  if ((Get-FileHash $wZip -Algorithm SHA256).Hash.ToLower() -ne $wSha) { Remove-Item $wZip; throw "whisper.cpp download does not match its pinned checksum" }
+  Expand-Archive $wZip "dist\cache\whisper-$wTag" -Force
+  New-Item -ItemType Directory -Force $wDir | Out-Null
+  $src = Get-ChildItem "dist\cache\whisper-$wTag" -Recurse -Filter whisper-server.exe | Select-Object -First 1
+  Get-ChildItem $src.DirectoryName -Filter *.dll | Where-Object { $_.Name -match '^(whisper|ggml)' } | Copy-Item -Destination $wDir
+  Copy-Item $src.FullName $wDir
+  $lic = (Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/ggml-org/whisper.cpp/$wTag/LICENSE").Content
+  if ($lic -notmatch "MIT License") { throw "unexpected whisper.cpp license text" }
+  Set-Content "$wDir\LICENSE-whisper.cpp.txt" $lic -Encoding utf8
+}
+"{0} files in dist\whisper" -f (Get-ChildItem $wDir).Count
 if ($SelfTest) {
   Write-Host "== self-test"
   $p = Start-Process dist\fasty.exe -ArgumentList "--selftest" -PassThru
@@ -49,6 +71,7 @@ if ($Zip) {
   Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
   New-Item -ItemType Directory -Force $stage | Out-Null
   Copy-Item dist\fasty.exe, assets\fasty.ico $stage
+  Copy-Item dist\whisper "$stage\whisper" -Recurse
   Copy-Item ..\LICENSE "$stage\LICENSE.txt"
   Compress-Archive -Path "$stage\*" -DestinationPath "dist\Fasty-$Version-x64-portable.zip" -Force
 }

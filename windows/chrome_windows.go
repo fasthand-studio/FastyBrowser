@@ -6,8 +6,10 @@ import (
 	"encoding/json"
 	"log"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 	"unsafe"
 
 	"github.com/wailsapp/go-webview2/pkg/edge"
@@ -46,6 +48,7 @@ type chromeMsg struct {
 	W      int    `json:"w"`
 	H      int    `json:"h"`
 	Live   bool   `json:"live"`
+	Path   string `json:"path"`
 }
 
 func (a *app) onChromeMessage(raw string) {
@@ -95,6 +98,12 @@ func (a *app) onChromeMessage(raw string) {
 		a.reloadTab(a.byID(m.ID), false)
 	case "closeothers":
 		a.closeOthers(a.byID(m.ID))
+	case "dlist":
+		a.sendDownloads()
+	case "dlopen", "dlreveal":
+		a.downloadAction(m.A, m.Path)
+	case "settingsprivacy":
+		a.openSettings("privacy")
 	case "key":
 		a.shortcut(m.K)
 	default:
@@ -130,7 +139,11 @@ func (a *app) command(name string, m chromeMsg) {
 	case "bookmarks":
 		a.openInternal("bookmarks.html", true)
 	case "downloads":
-		shellOpen(downloadsDir())
+		if a.rects().chromeShown && a.chromeReady {
+			a.chrome.Eval("openDownloads()")
+		} else {
+			shellOpen(downloadsDir())
+		}
 	case "settings":
 		a.openSettings("")
 	case "authenticator":
@@ -300,8 +313,13 @@ func (a *app) dragSidebar(widthPx int, live bool) {
 
 // setSetting changes settings, saves them and refreshes the layout.
 func (a *app) setSetting(fn func(*Settings)) {
+	before := a.settings
 	fn(&a.settings)
 	a.settings = a.settings.Normalize()
+	if before.Shield != a.settings.Shield || before.ExtendedShield != a.settings.ExtendedShield ||
+		before.ListEasyList != a.settings.ListEasyList || before.ListPrivacy != a.settings.ListPrivacy {
+		defer a.loadExtendedShield() // rebuild the rules with the lists now switched on
+	}
 	CustomSearch = a.settings.CustomEngine
 	if err := SaveSettings(a.dataDir, a.settings); err != nil {
 		log.Println("save settings:", err)
@@ -338,10 +356,14 @@ type chromeState struct {
 	Blocked       int64          `json:"blocked"`
 	ShieldOn      bool           `json:"shieldOn"`
 	Theme         string         `json:"theme"`
+	Accent        string         `json:"accent"`
 	Bookmarked    bool           `json:"bookmarked"`
 	CanBack       bool           `json:"canBack"`
 	CanForward    bool           `json:"canForward"`
 	LoadingActive bool           `json:"loadingActive"`
+	PausedHere    bool           `json:"pausedHere"`
+	AuthPinned    bool           `json:"authPinned"`
+	DlBusy        bool           `json:"dlBusy"`
 	Internal      bool           `json:"internal"`
 }
 
@@ -350,7 +372,7 @@ func (a *app) syncChrome() {
 		return
 	}
 	st := chromeState{
-		Blocked: a.shield.Count(), ShieldOn: a.settings.Shield, Theme: a.themeName(),
+		Blocked: a.shield.Count(), ShieldOn: a.settings.Shield, Theme: a.themeName(), Accent: a.accentHex(),
 		Settings: chromeSettings{a.settings.TabsSide, a.settings.SidebarFolded, a.settings.SidebarWidth},
 	}
 	for _, t := range a.tabs {
@@ -371,6 +393,11 @@ func (a *app) syncChrome() {
 			st.Bookmarked = a.bookmarks.Has(t.url)
 			st.CanBack, st.CanForward = t.canBack, t.canFwd
 		}
+	}
+	st.AuthPinned = a.settings.AuthPinned
+	st.DlBusy = a.dlBusy
+	if t := a.active; t != nil && t.kind == kindPage {
+		st.PausedHere = a.shieldPausedFor(t)
 	}
 	b, _ := json.Marshal(st)
 	a.chrome.Eval("window.fasty&&window.fasty.update(" + string(b) + ")")
@@ -443,4 +470,43 @@ func (a *app) toggleBookmark() {
 // openVoice opens the new-tab page already listening: say the search, it runs when you stop.
 func (a *app) openVoice() {
 	a.showOverlay(overlayParams{Mode: "newtab", Voice: true, Private: a.active != nil && a.active.private})
+}
+
+// ---- Downloads panel ------------------------------------------------------------------------------
+
+func (a *app) sendDownloads() {
+	if a.chrome == nil || !a.chromeReady {
+		return
+	}
+	list := ListDownloads(downloadsDir(), time.Now(), 30*24*time.Hour, 25)
+	if list == nil {
+		list = []Download{}
+	}
+	b, _ := json.Marshal(list)
+	a.chrome.Eval("window.fasty.downloads(" + string(b) + ")")
+}
+
+// downloadAction opens a downloaded file, or shows it in its folder. Only files directly in the
+// Downloads folder are accepted, and programs are never started from here.
+func (a *app) downloadAction(action, path string) {
+	if !InsideDir(downloadsDir(), path) {
+		return
+	}
+	if fi, err := os.Stat(path); err != nil || fi.IsDir() {
+		return
+	}
+	if action == "dlreveal" || IsRisky(path) {
+		_ = exec.Command("explorer.exe", "/select,", path).Start()
+		return
+	}
+	shellOpen(path)
+}
+
+// pollDownloads lights the sidebar's downloads button while a download is running.
+func (a *app) pollDownloads() {
+	busy := CountBusy(downloadsDir()) > 0
+	if busy != a.dlBusy {
+		a.dlBusy = busy
+		a.syncChrome()
+	}
 }

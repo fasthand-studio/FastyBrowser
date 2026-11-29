@@ -43,6 +43,7 @@ Name: "defaultapps"; Description: "List Fasty in Windows &Default apps (you stil
 [Files]
 Source: "..\dist\fasty.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\assets\fasty.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\dist\whisper\*"; DestDir: "{app}\whisper"; Flags: ignoreversion recursesubdirs
 Source: "..\..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "..\third_party\go-webview2\LICENSE"; DestDir: "{app}\licenses"; DestName: "go-webview2-LICENSE.txt"; Flags: ignoreversion
 
@@ -69,6 +70,7 @@ Root: HKA; Subkey: "Software\Classes\FastyURL\shell\open\command"; ValueType: st
 
 [Run]
 Filename: "{app}\fasty.exe"; Description: "Launch Fasty"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\fasty.exe"; Flags: nowait; Check: RelaunchAfterUpdate
 
 [Code]
 // Fasty draws pages with the Microsoft Edge WebView2 Runtime. It ships with Windows 11 and with
@@ -91,4 +93,10 @@ begin
     Result := MsgBox('Fasty needs the Microsoft Edge WebView2 Runtime, which was not found on this PC.' + #13#10#13#10 +
       'You can install it from https://go.microsoft.com/fwlink/p/?LinkId=2124703 and then run this setup again.' + #13#10#13#10 +
       'Install Fasty anyway?', mbConfirmation, MB_YESNO) = IDYES;
+end;
+
+// Fasty updates itself by starting this installer quietly with /RELAUNCH=1; start it again afterwards.
+function RelaunchAfterUpdate(): Boolean;
+begin
+  Result := ExpandConstant('{param:RELAUNCH|0}') = '1';
 end;

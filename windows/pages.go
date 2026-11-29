@@ -66,4 +66,19 @@ addEventListener('keydown',function(e){
  if(c==='ctrl+shift+p'){e.preventDefault();pip();return}
  if(KEYS[c]){e.preventDefault();post({a:'key',k:c})}
 },true);
+/* a thin progress line while the page loads, and the address of a link under the pointer (as in the Linux build) */
+var bar=null,pill=null,pt2=0,ph=0;
+function ensureUI(){if(bar||!document.documentElement)return;
+ bar=document.createElement('div');bar.style.cssText='position:fixed;left:0;top:0;height:2px;width:0;z-index:2147483647;pointer-events:none;opacity:0;transition:width .4s ease,opacity .3s';
+ pill=document.createElement('div');pill.style.cssText='position:fixed;left:0;bottom:0;max-width:60%;padding:3px 9px;border-top-right-radius:6px;font:12px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2147483647;pointer-events:none;display:none;border:1px solid rgba(128,128,128,.35);border-left:0;border-bottom:0';
+ document.documentElement.appendChild(bar);document.documentElement.appendChild(pill)}
+function setP(p,fade){ensureUI();if(!bar)return;bar.style.background=window.__fastyAccent||'#3584e4';bar.style.opacity='1';bar.style.width=p+'%';
+ if(fade){clearTimeout(pt2);pt2=setTimeout(function(){bar.style.opacity='0';setTimeout(function(){bar.style.width='0'},320)},250)}}
+if(document.readyState==='loading'){document.addEventListener('readystatechange',function(){if(document.readyState==='interactive')setP(70);if(document.readyState==='complete')setP(100,true)})}
+addEventListener('load',function(){setP(100,true)});
+document.addEventListener('mouseover',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');ensureUI();if(!pill)return;
+ if(!a||!/^(https?|mailto|ftp):/i.test(a.href)){pill.style.display='none';return}
+ var d=matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;pill.style.background=d?'#1c1c1c':'#fff';pill.style.color=d?'#ededed':'#171717';
+ var s=a.href;try{s=decodeURI(s)}catch(x){}pill.textContent=s;pill.style.display='block'},true);
+document.addEventListener('mouseout',function(e){if(pill&&e.target&&e.target.closest&&e.target.closest('a[href]'))pill.style.display='none'},true);
 tick();})();`

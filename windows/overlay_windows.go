@@ -175,6 +175,7 @@ type overlayParams struct {
 	Mode    string `json:"mode"` // spotlight modes: newtab | address | switch; or settings
 	Bg      string `json:"bg"`
 	Theme   string `json:"theme"`
+	Accent  string `json:"accent"`
 	URL     string `json:"url"`
 	Private bool   `json:"private"`
 	Voice   bool   `json:"voice"`
@@ -200,6 +201,7 @@ func (a *app) showOverlay(p overlayParams) {
 	}
 	o.mode, o.private = p.Mode, p.Private
 	p.Theme = a.themeName()
+	p.Accent = a.accentHex()
 	if p.Mode == "address" && p.URL == "" && a.active != nil && a.active.kind == kindPage {
 		p.URL = DisplayURL(a.active.url)
 	}

@@ -17,11 +17,19 @@ type Settings struct {
 	SleepMinutes   int    `json:"sleepMinutes"`
 	RestoreSession bool   `json:"restoreSession"`
 	// Same choices as the Linux build.
-	Appearance    string   `json:"appearance"` // system | light | dark
-	TabsSide      string   `json:"tabsSide"`   // left | top
-	SidebarFolded bool     `json:"sidebarFolded"`
-	SidebarWidth  int      `json:"sidebarWidth"`
-	CleanLinks    bool     `json:"cleanLinks"`
+	Appearance    string `json:"appearance"` // system | light | dark
+	TabsSide      string `json:"tabsSide"`   // left | top
+	SidebarFolded bool   `json:"sidebarFolded"`
+	SidebarWidth  int    `json:"sidebarWidth"`
+	CleanLinks    bool   `json:"cleanLinks"`
+	AuthPinned    bool   `json:"authenticatorPinned"` // the Authenticator button in the sidebar footer
+	Accent        string `json:"accent"`              // system | blue | purple | green | orange | red | graphite
+	VoiceLang     string `json:"voiceLang"`           // en | auto
+	VoiceQuality  string `json:"voiceQuality"`        // fast | better
+	AutoUpdate    bool   `json:"autoUpdate"`          // look for a newer release on GitHub
+	ListEasyList  bool   `json:"listEasyList"`
+	ListPrivacy   bool   `json:"listPrivacy"`
+
 	CustomEngine  string   `json:"customEngine"`  // search address with %s, used when SearchEngine is "custom"
 	PageZoom      int      `json:"pageZoom"`      // percent, 50 to 300
 	SmoothScroll  bool     `json:"smoothScroll"`  // takes effect next launch
@@ -45,6 +53,12 @@ func DefaultSettings() Settings {
 		SmoothScroll:   true,
 		HardwareAccel:  true,
 		ShieldPaused:   []string{},
+		Accent:         "system",
+		VoiceLang:      "en",
+		VoiceQuality:   "fast",
+		AutoUpdate:     true,
+		ListEasyList:   true,
+		ListPrivacy:    true,
 	}
 }
 
@@ -55,6 +69,17 @@ func (s Settings) Normalize() Settings {
 	}
 	if s.SearchEngine == "custom" && !strings.Contains(s.CustomEngine, "%s") {
 		s.SearchEngine = "duckduckgo"
+	}
+	switch s.Accent {
+	case "system", "blue", "purple", "green", "orange", "red", "graphite":
+	default:
+		s.Accent = "system"
+	}
+	if s.VoiceLang != "auto" {
+		s.VoiceLang = "en"
+	}
+	if s.VoiceQuality != "better" {
+		s.VoiceQuality = "fast"
 	}
 	if s.PageZoom == 0 {
 		s.PageZoom = 100

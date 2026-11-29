@@ -4,3 +4,5 @@ adblock-ffi/target/
 src/assets/filters/
 __pycache__/
 dist/
+windows/voice/_dev/
+windows/ui-src/node_modules/

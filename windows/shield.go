@@ -14,6 +14,7 @@ import (
 type Shield struct {
 	mu      sync.RWMutex
 	hosts   map[string]struct{}
+	eng     *Engine
 	blocked atomic.Int64
 }
 
@@ -93,6 +94,33 @@ func (s *Shield) BlockedHost(host string) bool {
 	}
 	return false
 }
+
+// SetEngine installs the parsed EasyList-style rules (nil removes them).
+func (s *Shield) SetEngine(e *Engine) {
+	s.mu.Lock()
+	s.eng = e
+	s.mu.Unlock()
+}
+
+func (s *Shield) engine() *Engine {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.eng
+}
+
+// RuleCount is how many list rules are active.
+func (s *Shield) RuleCount() int { return s.engine().Size() }
+
+// Check decides about one request: the host list first, then the filter rules.
+func (s *Shield) Check(rawURL, pageHost string, typ reqType) bool {
+	if s.Blocked(rawURL) {
+		return true
+	}
+	return s.engine().Match(rawURL, pageHost, typ)
+}
+
+// CosmeticCSS hides ad containers on a site.
+func (s *Shield) CosmeticCSS(host string) string { return s.engine().CSS(host) }
 
 func (s *Shield) Count() int64 { return s.blocked.Load() }
 func (s *Shield) Hit()         { s.blocked.Add(1) }

@@ -76,11 +76,69 @@ func (a *app) handleRPC(s *sink, m pageMsg) {
 			a.newTab(kindPage, u, s.private)
 		}
 		res = true
+	case "voice.status":
+		res = a.voiceStatus()
 	case "voice.start":
-		a.startVoice(s, str("lang"))
-		res = true
+		res = a.voiceBegin(s)
+	case "voice.audio":
+		a.whisperAudio(str("b"))
+		return // no answer: this arrives ten times a second
 	case "voice.stop":
-		a.stopVoice()
+		if p["flush"] == true {
+			a.whisperFlush()
+		} else {
+			a.stopVoice()
+		}
+		res = true
+	case "voice.download":
+		a.voiceDownload(s, m)
+		return // answered when the download ends
+	case "voice.log":
+		log.Println("voice page:", str("v")) // diagnostics for bug reports
+		return
+	case "update.check":
+		go func() {
+			u, err := checkUpdate()
+			a.runOnUI(func() {
+				a.pendingUpdate = u
+				r := map[string]any{"current": appVersion, "available": u != nil}
+				if err != nil {
+					r["error"] = err.Error()
+				}
+				if u != nil {
+					r["latest"] = u.Version
+				}
+				a.rpcReply(s, m, r)
+			})
+		}()
+		return
+	case "update.install":
+		u := a.pendingUpdate
+		if u == nil {
+			res = map[string]any{"error": "Check for updates first."}
+			break
+		}
+		go func() {
+			err := a.installUpdate(u)
+			if err != nil {
+				a.runOnUI(func() { a.rpcReply(s, m, map[string]any{"error": err.Error()}) })
+				return
+			}
+			a.runOnUI(func() { a.rpcReply(s, m, map[string]any{"ok": true}) })
+		}()
+		return
+	case "openpanel":
+		if str("name") == "downloads" {
+			a.command("downloads", chromeMsg{})
+		}
+		res = true
+	case "opensettings":
+		a.openSettings(str("section"))
+		res = true
+	case "openuri":
+		if u := str("uri"); strings.HasPrefix(u, "ms-settings:") { // only Windows Settings pages
+			shellOpen(u)
+		}
 		res = true
 	case "copy":
 		clipboardSet(str("text"))
@@ -144,6 +202,11 @@ func (a *app) handleRPC(s *sink, m pageMsg) {
 		log.Println("unknown rpc:", m.M)
 		return
 	}
+	a.rpcReply(s, m, res)
+}
+
+// rpcReply sends a call's answer back to the page that asked.
+func (a *app) rpcReply(s *sink, m pageMsg, res any) {
 	b, err := json.Marshal(res)
 	if err != nil {
 		return
@@ -155,7 +218,7 @@ func (a *app) handleRPC(s *sink, m pageMsg) {
 	s.eval("window.fastyReply&&window.fastyReply(" + id + "," + string(b) + ")")
 }
 
-const appVersion = "1.3.0"
+const appVersion = "1.4.0"
 
 // ---- Reading mode (the Linux build's reader.js, run through WebView2) ---------------------------
 
@@ -308,7 +371,11 @@ func (a *app) applyVeils(t *tab) {
 		return
 	}
 	css := a.curtain.CSS(siteHost(t.url))
+	if a.settings.Shield && !a.shieldPausedFor(t) {
+		css = a.shield.CosmeticCSS(siteHost(t.url)) + css
+	}
 	b, _ := json.Marshal(css)
+	t.view.Eval("window.__fastyAccent='" + a.accentHex() + "'")
 	t.view.Eval("(function(){var s=document.getElementById('fasty-veil');if(!s){s=document.createElement('style');s.id='fasty-veil';(document.head||document.documentElement).appendChild(s)}s.textContent=" + string(b) + "})()")
 	if z := a.settings.PageZoom; z != 100 {
 		t.view.Eval("document.documentElement.style.zoom='" + strconv.FormatFloat(float64(z)/100, 'f', 2, 64) + "'")

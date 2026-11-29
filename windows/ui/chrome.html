@@ -20,7 +20,8 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:
 .nav-button:disabled{opacity:.35;cursor:default}
 .field{position:relative;display:flex;align-items:center;gap:2px;height:34px;border-radius:9px;background:var(--side-wash);padding:0 4px 0 8px}
 .field:focus-within{background:var(--ground);outline:1px solid var(--hairline)}
-.field .lead{color:var(--muted);margin-right:6px;flex:none}
+.field .lead{color:var(--muted);margin-right:2px;flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center}
+.field .lead:hover{color:var(--ink);background:rgba(127,127,127,.16)}
 .field input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:13.5px;outline:0;-webkit-user-select:text;user-select:text}
 .field input::placeholder{color:var(--muted)}
 .field .fbtn{width:26px;height:26px;border-radius:7px;color:var(--muted);display:grid;place-items:center;flex:none}
@@ -65,7 +66,31 @@ body.side .top{display:none}
 .side-foot{display:flex;align-items:center;gap:4px;padding-top:6px;flex:none}
 .side-foot button{height:30px;min-width:30px;border-radius:8px;color:var(--muted);display:grid;place-items:center;padding:0 6px}
 .side-foot button:hover{color:var(--ink);background:var(--side-hover)}
-.side-foot .shield{margin-left:auto;font-size:12px;display:flex;align-items:center;gap:5px;padding:0 8px;cursor:default}
+.side-foot button.busy,.top-menu button.busy{color:var(--accent)}
+.sitecard{padding:12px;min-width:280px}
+.sitecard h4{margin:0 0 2px;font-size:14px;font-weight:600}
+.sitecard p{margin:0 0 10px;color:var(--muted);font-size:12.5px}
+.sitecard .sr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--hairline)}
+.sitecard .sr small{display:block;color:var(--muted);font-size:12px}
+.sitecard input[type=checkbox]{appearance:none;width:36px;height:20px;border-radius:10px;background:var(--side-wash);position:relative;cursor:pointer;flex:none}
+.sitecard input[type=checkbox]::after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sitecard input[type=checkbox]:checked{background:var(--accent)}
+.sitecard input[type=checkbox]:checked::after{left:18px}
+.sitecard .lk{display:block;width:100%;text-align:left;padding:8px 0 2px;color:var(--accent)}
+.dls{padding:6px;min-width:300px;max-width:380px}
+.dls h4{margin:6px 8px 4px;font-size:12px;font-weight:600;color:var(--muted)}
+.dli{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;min-height:44px}
+.dli:hover{background:var(--side-hover)}
+.dli .t{flex:1;min-width:0}
+.dli .t b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dli .t small{display:block;color:var(--muted);font-size:12px}
+.dli button{width:28px;height:28px;border-radius:7px;color:var(--muted);display:grid;place-items:center;flex:none}
+.dli button:hover{background:var(--side-wash);color:var(--ink)}
+.dls .none{color:var(--muted);padding:14px 10px}
+#site{left:8px;top:84px;right:8px}
+#dlp{left:8px;bottom:42px;right:8px}
+body.topmode #site{left:8px;right:auto;top:88px}
+body.topmode #dlp{right:8px;left:auto;top:44px;bottom:auto}
 .grip{position:absolute;top:0;bottom:0;right:0;width:6px;cursor:col-resize;background:transparent}
 
 /* ===== top: tabs across the top ===== */
@@ -111,10 +136,9 @@ body.topmode #menu{right:8px;top:44px;bottom:auto;left:auto}
 
 <!-- the same address field is moved between the two layouts -->
 <form class="field" id="field" autocomplete="off" role="search">
-  <span class="lead" id="lead"><svg class="ico" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6"/><path d="m10.6 10.6 3 3"/></svg></span>
+  <button type="button" class="lead" id="lead" title="About this site" aria-label="About this site"><svg class="ico" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.6"/><path d="m10.6 10.6 3 3"/></svg></button>
   <input id="addr" type="text" spellcheck="false" placeholder="Search or enter an address" aria-label="Address" aria-autocomplete="list" aria-controls="suggest">
-  <button type="button" class="fbtn" id="star" title="Bookmark this page (Ctrl+Shift+B)" aria-label="Bookmark this page"><svg class="ico" viewBox="0 0 16 16"><path d="m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg></button>
-  <button type="button" class="fbtn" id="mic" title="Voice search" aria-label="Voice search"><svg class="ico" viewBox="0 0 16 16"><rect x="5.6" y="1.4" width="4.8" height="8.4" rx="2.4"/><path d="M3 7.4a5 5 0 0 0 10 0M8 12.4V15"/></svg></button>
+  <button type="button" class="fbtn on hidden" id="star" title="Remove bookmark (Ctrl+Shift+B)" aria-label="Remove bookmark"><svg class="ico" viewBox="0 0 16 16" style="fill:currentColor"><path d="m8 1.8 1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg></button>
 </form>
 <div class="pop hidden" id="suggest" role="listbox" aria-label="Suggestions"></div>
 
@@ -125,7 +149,7 @@ body.topmode #menu{right:8px;top:44px;bottom:auto;left:auto}
   <div class="pins" id="pins"></div>
   <div class="rows" id="rows" role="tablist" aria-label="Tabs"></div>
   <button class="new-tab" id="newtab-l"><svg class="ico" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>New Tab</button>
-  <div class="side-foot"><button id="menu-l" title="Menu" aria-label="Menu" aria-haspopup="true"><svg class="ico" viewBox="0 0 16 16"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button><span class="shield" id="shield-l"></span></div>
+  <div class="side-foot"><button id="menu-l" title="Menu" aria-label="Menu" aria-haspopup="true"><svg class="ico" viewBox="0 0 16 16"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button><span style="flex:1"></span><button id="auth-l" class="hidden" title="Authenticator (Ctrl+Shift+A)" aria-label="Authenticator"></button><button id="dl-l" title="Downloads (Ctrl+Shift+J)" aria-label="Downloads"></button></div>
   <div class="grip" id="grip" title="Drag to resize"></div>
 </aside>
 
@@ -135,13 +159,14 @@ body.topmode #menu{right:8px;top:44px;bottom:auto;left:auto}
     <div class="nav" id="nav-t"></div>
     <div class="chips" id="chips" role="tablist" aria-label="Tabs"></div>
     <button class="nav-button" id="newtab-t" title="New tab (Ctrl+T)" aria-label="New tab"><svg class="ico" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>
-    <span class="shield-t" id="shield-t"></span>
-    <div class="top-menu"><button id="menu-t" title="Menu" aria-label="Menu" aria-haspopup="true"><svg class="ico" viewBox="0 0 16 16"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button></div>
+    <div class="top-menu"><button id="auth-t" class="hidden" title="Authenticator (Ctrl+Shift+A)" aria-label="Authenticator"></button><button id="dl-t" title="Downloads (Ctrl+Shift+J)" aria-label="Downloads"></button><button id="menu-t" title="Menu" aria-label="Menu" aria-haspopup="true"><svg class="ico" viewBox="0 0 16 16"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button></div>
   </div>
   <div class="top-field" id="field-t"></div>
 </header>
 
 <div class="pop menu hidden" id="menu" role="menu"></div>
+<div class="pop hidden" id="site" role="dialog" aria-label="About this site"></div>
+<div class="pop hidden" id="dlp" role="dialog" aria-label="Downloads"></div>
 <div class="pop menu hidden" id="ctx" role="menu" style="position:fixed"></div>
 <div class="cover hidden" id="cover"></div>
 <div id="toast" role="status"></div>
@@ -160,7 +185,10 @@ const ICON = {
   clock: '<svg class="ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.6V8l2.4 1.6"/></svg>',
   tab: '<svg class="ico" viewBox="0 0 16 16"><rect x="2" y="3.5" width="12" height="9" rx="2"/><path d="M2 6.5h12"/></svg>',
   lock: '<svg class="ico" viewBox="0 0 16 16"><rect x="3.4" y="7" width="9.2" height="6.4" rx="1.6"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7"/></svg>',
-  x: '<svg class="ico" viewBox="0 0 16 16" style="width:12px;height:12px"><path d="m3.5 3.5 9 9m0-9-9 9"/></svg>'
+  x: '<svg class="ico" viewBox="0 0 16 16" style="width:12px;height:12px"><path d="m3.5 3.5 9 9m0-9-9 9"/></svg>',
+  download: '<svg class="ico" viewBox="0 0 16 16"><path d="M8 2.5v8m-3-3 3 3 3-3M3 13h10"/></svg>',
+  key: '<svg class="ico" viewBox="0 0 16 16"><circle cx="5.2" cy="10.8" r="2.6"/><path d="m7 9 6-6m-2 2 1.6 1.6"/></svg>',
+  folder: '<svg class="ico" viewBox="0 0 16 16"><path d="M2 4.5a1 1 0 0 1 1-1h3l1.4 1.5H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/></svg>'
 };
 let S = { tabs: [], active: 0, url: '', title: '', settings: { tabsSide: 'left', sidebarFolded: false, sidebarWidth: 248 }, blocked: 0, shieldOn: true, theme: 'light', bookmarked: false, canBack: false, canForward: false, loadingActive: false, internal: false };
 let sugs = [], sel = -1, switchMode = false, ctxTab = 0, overlayH = 0;
@@ -221,7 +249,7 @@ function renderTabs() {
   }
 }
 function render() {
-  document.documentElement.dataset.theme = S.theme;
+  document.documentElement.dataset.theme = S.theme; if (S.accent) document.documentElement.style.setProperty('--accent', S.accent);
   const top = S.settings.tabsSide === 'top';
   document.body.className = top ? 'topmode' : 'side';
   (top ? $('field-t') : $('field-l')).appendChild($('field'));
@@ -230,10 +258,8 @@ function render() {
   const showing = S.internal ? '' : S.url;
   if (document.activeElement !== $('addr')) $('addr').value = showing;
   $('lead').innerHTML = S.url && /^https:/.test(S.url) ? ICON.lock : (S.url && /^http:/.test(S.url) ? ICON.globe : ICON.search);
-  $('star').classList.toggle('on', S.bookmarked); $('star').classList.toggle('hidden', S.internal || !S.url);
-  const sh = S.shieldOn ? 'Shield ' + S.blocked : 'Shield off';
-  $('shield-l').textContent = sh; $('shield-t').textContent = sh;
-  $('shield-l').title = $('shield-t').title = 'Requests blocked by Shield this session';
+  $('star').classList.toggle('hidden', !(S.bookmarked && !S.internal && S.url)); // like Linux: the star shows only for a bookmarked page
+  for (const s of ['l', 't']) { $('dl-' + s).innerHTML = ICON.download; $('dl-' + s).classList.toggle('busy', !!S.dlBusy); $('auth-' + s).innerHTML = ICON.key; $('auth-' + s).classList.toggle('hidden', !S.authPinned); }
 }
 window.fasty = {
   update(s) { S = Object.assign(S, s); render(); },
@@ -282,17 +308,16 @@ $('addr').readOnly = true; // typing happens in the Spotlight pop-up, like on Li
 $('field').addEventListener('pointerdown', e => { if (e.target.closest('.fbtn')) return; e.preventDefault(); post({ a: 'spotlight', mode: 'address' }); });
 $('addr').addEventListener('blur', () => { setTimeout(() => { if (document.activeElement !== $('addr')) { closeSuggest(); switchMode = false; $('addr').value = S.internal ? '' : S.url; } }, 120); });
 $('star').onclick = () => post({ a: 'bookmark' });
-$('mic').onclick = () => post({ a: 'voice' });
 $('newtab-l').onclick = $('newtab-t').onclick = () => post({ a: 'newtab' });
 
 /* menu */
+/* The menu is Linux's, item for item (minus Extensions, which Windows does not have). Everything else is in Settings. */
 const MENU = [
   [['New Tab', 'newtab', 'Ctrl+T'], ['New Private Tab', 'privatetab', 'Ctrl+Shift+N'], ['Reopen Closed Tab', 'reopen', 'Ctrl+Shift+T']],
   [['History', 'history', 'Ctrl+Y'], ['Bookmarks', 'bookmarks', 'Ctrl+Alt+B'], ['Downloads', 'downloads', 'Ctrl+Shift+J']],
-  [['Voice Search', 'voice', ''], ['Authenticator', 'authenticator', 'Ctrl+Shift+A'], ['Reading Mode', 'reader', 'Ctrl+Shift+R'], ['Hide Something\u2026', 'hide', 'Ctrl+Shift+H'], ['What Is Hidden Here', 'hidden', 'Ctrl+Shift+U'], ['Pause Shield on this site', 'pauseshield', ''], ['Find on Page…', 'find', 'Ctrl+F'], ['Print…', 'print', 'Ctrl+P'], ['Web Inspector', 'inspector', 'F12']],
+  [['Reading Mode', 'reader', 'Ctrl+Shift+R'], ['Hide Something\u2026', 'hide', 'Ctrl+Shift+H'], ['What Is Hidden Here', 'hidden', 'Ctrl+Shift+U'], ['Find on Page\u2026', 'find', 'Ctrl+F'], ['Print\u2026', 'print', 'Ctrl+P'], ['Web Inspector', 'inspector', 'F12']],
   [['Tabs Across the Top / Down the Left', 'tabsside', 'Ctrl+Shift+S'], ['Fold Sidebar Away', 'fold', 'Ctrl+S'], ['Keyboard Shortcuts', 'shortcuts', ''], ['Settings', 'settings', 'Ctrl+,']]
-];
-function openMenu() {
+];function openMenu() {
   const m = $('menu'); m.textContent = '';
   MENU.forEach((sec, si) => { if (si) m.appendChild(document.createElement('hr')); sec.forEach(([label, act, key]) => {
     const b = document.createElement('button'); b.className = 'mi'; b.setAttribute('role', 'menuitem'); b.innerHTML = '<span></span><kbd></kbd>'; b.firstChild.textContent = label; b.lastChild.textContent = key;
@@ -310,7 +335,46 @@ function tabMenu(t, x, y) {
   m.style.left = Math.min(x, innerWidth - 200) + 'px'; m.style.top = Math.min(y, Math.max(0, innerHeight - 190)) + 'px'; m.style.right = m.style.bottom = 'auto';
   if (S.settings.tabsSide === 'top') setOverlay(Math.max(overlayH, y + 200));
 }
-function closePops() { $('menu').classList.add('hidden'); $('ctx').classList.add('hidden'); $('cover').classList.add('hidden'); setOverlay(0); }
+function closePops() { for (const id of ['menu', 'ctx', 'site', 'dlp']) $(id).classList.add('hidden'); $('cover').classList.add('hidden'); setOverlay(0); }
+function host() { try { return new URL(S.url).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+function openSite() {
+  const p = $('site'); p.className = 'pop sitecard'; p.textContent = '';
+  const h = host(), https = /^https:/.test(S.url), http = /^http:/.test(S.url);
+  const t = document.createElement('h4'); t.textContent = S.internal || !S.url ? 'Fasty' : (h || 'This page'); p.appendChild(t);
+  const c = document.createElement('p'); c.textContent = S.internal || !S.url ? 'A Fasty page.' : https ? 'The connection is encrypted (HTTPS).' : http ? 'Not secure: this page is not encrypted.' : ''; p.appendChild(c);
+  if (!S.internal && S.url && h) {
+    const r = document.createElement('div'); r.className = 'sr';
+    r.innerHTML = '<div><span>Block ads and trackers here</span><small></small></div><input type="checkbox" aria-label="Shield on this site">';
+    const cb = r.querySelector('input'); cb.checked = S.shieldOn && !S.pausedHere; cb.disabled = !S.shieldOn;
+    r.querySelector('small').textContent = !S.shieldOn ? 'Shield is off in Settings' : S.blocked + ' blocked this session';
+    cb.onchange = () => { post({ a: 'pauseshield' }); closePops(); };
+    p.appendChild(r);
+    const b = document.createElement('button'); b.className = 'lk'; b.textContent = 'Privacy settings\u2026'; b.onclick = () => { closePops(); post({ a: 'settingsprivacy' }); }; p.appendChild(b);
+  }
+  p.classList.remove('hidden'); $('cover').classList.remove('hidden');
+  if (S.settings.tabsSide === 'top') setOverlay(Math.min(420, p.scrollHeight + 100));
+}
+$('lead').onclick = e => { e.stopPropagation(); closePops(); openSite(); };
+setInterval(() => { if (!$('dlp').classList.contains('hidden')) post({ a: 'dlist' }); }, 1500);
+function openDownloads() { closePops(); const p = $('dlp'); p.className = 'pop dls'; p.innerHTML = '<h4>Downloads</h4><div class="none">Loading\u2026</div>'; p.classList.remove('hidden'); $('cover').classList.remove('hidden'); post({ a: 'dlist' }); if (S.settings.tabsSide === 'top') setOverlay(460); }
+$('dl-l').onclick = $('dl-t').onclick = e => { e.stopPropagation(); openDownloads(); };
+$('auth-l').onclick = $('auth-t').onclick = () => post({ a: 'authenticator' });
+function ago(ts) { const s = Math.max(0, Date.now() / 1000 - ts); return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; }
+function size(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+window.fasty.downloads = list => {
+  const p = $('dlp'); if (p.classList.contains('hidden')) return; p.textContent = '';
+  const h = document.createElement('h4'); h.textContent = 'Downloads'; p.appendChild(h);
+  if (!list.length) { const n = document.createElement('div'); n.className = 'none'; n.textContent = 'Nothing downloaded recently.'; p.appendChild(n); }
+  for (const d of list) {
+    const r = document.createElement('div'); r.className = 'dli';
+    r.innerHTML = '<div class="t"><b></b><small></small></div><button title="Show in folder" aria-label="Show in folder"></button>';
+    r.querySelector('b').textContent = d.name; r.querySelector('small').textContent = d.busy ? 'Downloading\u2026 ' + size(d.size) : size(d.size) + ' \u00b7 ' + ago(d.time);
+    const b = r.querySelector('button'); b.innerHTML = ICON.folder; b.onclick = e => { e.stopPropagation(); post({ a: 'dlreveal', path: d.path }); };
+    r.querySelector('.t').style.cursor = 'pointer'; r.querySelector('.t').onclick = () => { if (!d.busy) { closePops(); post({ a: 'dlopen', path: d.path }); } };
+    p.appendChild(r);
+  }
+  const m = document.createElement('button'); m.className = 'mi'; m.style.cssText = 'margin-top:4px;color:var(--accent)'; m.textContent = 'Open the Downloads folder'; m.onclick = () => { closePops(); post({ a: 'downloads' }); }; p.appendChild(m);
+};
 $('menu-l').onclick = $('menu-t').onclick = e => { e.stopPropagation(); openMenu(); };
 $('cover').onclick = closePops;
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('cover').classList.contains('hidden')) closePops(); });

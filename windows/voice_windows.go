@@ -94,6 +94,7 @@ func (a *app) startVoice(s *sink, lang string) {
 }
 
 func (a *app) stopVoice() {
+	a.endWhisper()
 	vs := a.voice
 	if vs == nil {
 		return

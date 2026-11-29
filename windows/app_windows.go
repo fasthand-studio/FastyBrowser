@@ -237,7 +237,7 @@ func (a *app) applyTheme() {
 
 func (a *app) pushTheme() {
 	th := a.themeName()
-	js := "document.documentElement.dataset.theme='" + th + "'"
+	js := "document.documentElement.dataset.theme='" + th + "';document.documentElement.style.setProperty('--accent','" + a.accentHex() + "')"
 	if a.chrome != nil && a.chromeReady {
 		a.chrome.Eval(js)
 	}
@@ -286,39 +286,42 @@ type closedTab struct {
 }
 
 type app struct {
-	hwnd        uintptr
-	scale       float64
-	dataDir     string
-	webviewDir  string
-	settings    Settings
-	shield      *Shield
-	bookmarks   *Bookmarks
-	history     *History
-	chrome      *edge.Chromium
-	chromeHwnd  uintptr
-	chromeReady bool
-	tabs        []*tab
-	active      *tab
-	nextID      int
-	quitting    bool
-	lastBlocked int64
-	selftest    *selfTest
-	embedQueue  []*tab
-	voice       *voiceSession
-	auth        *AuthStore
-	ov          *overlay
-	curtain     *Curtain
-	peeking     bool
-	authErr     string
-	closed      []closedTab
-	brushFrame  uintptr
-	brushHair   uintptr
-	overlayDIP  int
-	sideLive    int // sidebar width while the user is dragging it
-	fullscreen  bool
-	savedStyle  uintptr
-	savedRect   winRect
-	lastTheme   string
+	hwnd          uintptr
+	scale         float64
+	dataDir       string
+	webviewDir    string
+	settings      Settings
+	shield        *Shield
+	bookmarks     *Bookmarks
+	history       *History
+	chrome        *edge.Chromium
+	chromeHwnd    uintptr
+	chromeReady   bool
+	tabs          []*tab
+	active        *tab
+	nextID        int
+	quitting      bool
+	lastBlocked   int64
+	selftest      *selfTest
+	embedQueue    []*tab
+	voice         *voiceSession
+	wsess         *wSession
+	pendingUpdate *updateInfo
+	auth          *AuthStore
+	ov            *overlay
+	dlBusy        bool
+	curtain       *Curtain
+	peeking       bool
+	authErr       string
+	closed        []closedTab
+	brushFrame    uintptr
+	brushHair     uintptr
+	overlayDIP    int
+	sideLive      int // sidebar width while the user is dragging it
+	fullscreen    bool
+	savedStyle    uintptr
+	savedRect     winRect
+	lastTheme     string
 }
 
 var theApp *app
@@ -499,6 +502,7 @@ func wndProc(hwnd, msg, wparam, lparam uintptr) uintptr {
 				a.sleepIdleTabs()
 			case timerSync:
 				a.syncIfShieldChanged()
+				a.pollDownloads()
 				a.flushStores()
 			case timerTest:
 				a.selftestTick()
@@ -527,6 +531,7 @@ func (a *app) flushStores() {
 func (a *app) shutdown() {
 	a.quitting = true
 	a.stopVoice()
+	stopServer()
 	for _, t := range a.tabs {
 		if t.view != nil {
 			t.view.ShuttingDown()

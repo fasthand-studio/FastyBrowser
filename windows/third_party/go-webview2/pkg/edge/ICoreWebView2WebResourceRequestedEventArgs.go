@@ -48,6 +48,19 @@ func (i *ICoreWebView2WebResourceRequestedEventArgs) PutResponse(response *ICore
 	return nil
 }
 
+// GetResourceContext tells what the request is for (script, image, stylesheet ...).
+func (i *ICoreWebView2WebResourceRequestedEventArgs) GetResourceContext() (COREWEBVIEW2_WEB_RESOURCE_CONTEXT, error) {
+	var ctx COREWEBVIEW2_WEB_RESOURCE_CONTEXT
+	hr, _, _ := i.vtbl.GetResourceContext.Call(
+		uintptr(unsafe.Pointer(i)),
+		uintptr(unsafe.Pointer(&ctx)),
+	)
+	if windows.Handle(hr) != windows.S_OK {
+		return 0, windows.Errno(hr)
+	}
+	return ctx, nil
+}
+
 func (i *ICoreWebView2WebResourceRequestedEventArgs) GetRequest() (*ICoreWebView2WebResourceRequest, error) {
 	
 	var request *ICoreWebView2WebResourceRequest

@@ -581,7 +581,29 @@ func (a *app) onResource(t *tab, req *edge.ICoreWebView2WebResourceRequest, args
 		return
 	}
 	uri, err := req.GetUri()
-	if err != nil || !a.shield.Blocked(uri) {
+	if err != nil {
+		return
+	}
+	typ := tOther
+	if c, cerr := args.GetResourceContext(); cerr == nil {
+		switch c {
+		case edge.COREWEBVIEW2_WEB_RESOURCE_CONTEXT_SCRIPT:
+			typ = tScript
+		case edge.COREWEBVIEW2_WEB_RESOURCE_CONTEXT_IMAGE:
+			typ = tImage
+		case edge.COREWEBVIEW2_WEB_RESOURCE_CONTEXT_STYLESHEET:
+			typ = tStyle
+		case edge.COREWEBVIEW2_WEB_RESOURCE_CONTEXT_XML_HTTP_REQUEST, edge.COREWEBVIEW2_WEB_RESOURCE_CONTEXT_FETCH:
+			typ = tXHR
+		case edge.COREWEBVIEW2_WEB_RESOURCE_CONTEXT_MEDIA:
+			typ = tMedia
+		case edge.COREWEBVIEW2_WEB_RESOURCE_CONTEXT_FONT:
+			typ = tFont
+		case edge.COREWEBVIEW2_WEB_RESOURCE_CONTEXT_PING:
+			typ = tPing
+		}
+	}
+	if !a.shield.Check(uri, siteHost(t.url), typ) {
 		return
 	}
 	env := t.view.Environment()
@@ -626,52 +648,4 @@ var trackingParams = map[string]bool{
 	"fbclid": true, "gclid": true, "dclid": true, "gbraid": true, "wbraid": true, "msclkid": true,
 	"mc_eid": true, "mc_cid": true, "igshid": true, "yclid": true, "_hsenc": true, "_hsmi": true,
 	"mkt_tok": true, "oly_enc_id": true, "oly_anon_id": true, "vero_id": true, "ref_src": true,
-}
-
-// loadExtendedShield reads the cached StevenBlack hosts list and refreshes it in the
-// background when it is missing or older than a week.
-func (a *app) loadExtendedShield() {
-	if !a.settings.Shield || !a.settings.ExtendedShield {
-		return
-	}
-	path := filepath.Join(a.dataDir, "hosts.txt")
-	if f, err := os.Open(path); err == nil {
-		n := a.shield.LoadHosts(f)
-		f.Close()
-		log.Printf("shield: loaded %d hosts from cache", n)
-	}
-	if fi, err := os.Stat(path); err == nil && time.Since(fi.ModTime()) < 7*24*time.Hour {
-		return
-	}
-	go func() {
-		const src = "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts"
-		client := &http.Client{Timeout: 45 * time.Second}
-		resp, err := client.Get(src)
-		if err != nil || resp.StatusCode != http.StatusOK {
-			if resp != nil {
-				resp.Body.Close()
-			}
-			log.Println("shield: list download failed:", err)
-			return
-		}
-		defer resp.Body.Close()
-		tmp := path + ".tmp"
-		out, err := os.Create(tmp)
-		if err != nil {
-			return
-		}
-		_, cerr := copyLimited(out, resp.Body, 32<<20)
-		out.Close()
-		if cerr != nil {
-			os.Remove(tmp)
-			return
-		}
-		if os.Rename(tmp, path) == nil {
-			if f, err := os.Open(path); err == nil {
-				n := a.shield.LoadHosts(f)
-				f.Close()
-				log.Printf("shield: refreshed list, %d hosts", n)
-			}
-		}
-	}()
 }

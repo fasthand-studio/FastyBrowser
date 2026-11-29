@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -284,6 +285,9 @@ func (a *app) beginSelfTest(base string) {
 				if !a.ov.shown || a.ov.mode != "settings" {
 					return false
 				}
+				if n, _ := strconv.Atoi(st.flags["settings-rows"]); n < 3 { // the page's own script must have drawn the rows
+					return false
+				}
 				if a.settings.TabsSide != "top" {
 					cur := a.settings
 					cur.TabsSide, cur.SearchEngine = "top", "brave"
@@ -320,6 +324,7 @@ func (a *app) beginSelfTest(base string) {
 			}},
 		{name: "voice search opens inside Spotlight and shows the words heard", wait: 20 * time.Second,
 			do: func(a *app) {
+				os.Setenv("FASTY_NO_WHISPER", "1")
 				a.showOverlay(overlayParams{Mode: "newtab", Voice: true})
 				st.flags["voiceAt"] = time.Now().Format(time.RFC3339Nano)
 			},
@@ -331,6 +336,24 @@ func (a *app) beginSelfTest(base string) {
 					a.voiceTo(a.overlaySink(), voiceEvent{T: "final", V: "hello world"})
 				}
 				return strings.Contains(st.flags["voice-text"], "hello world")
+			}},
+		// Only with FASTY_SELFTEST_MIC=1 and WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--use-fake-device-for-media-stream
+		// --use-fake-ui-for-media-stream": the page records the (fake) microphone and streams it to the engine.
+		{name: "voice capture streams microphone audio to the speech engine", wait: 25 * time.Second,
+			do: func(a *app) {
+				a.hideOverlay()
+				if os.Getenv("FASTY_SELFTEST_MIC") == "" {
+					setFlag("skipmic")
+					return
+				}
+				os.Unsetenv("FASTY_NO_WHISPER")
+				a.showOverlay(overlayParams{Mode: "newtab", Voice: true})
+			},
+			check: func(a *app) bool {
+				if flag("skipmic") {
+					return true
+				}
+				return a.wsess != nil && a.wsess.got > SampleRate*2
 			}},
 		{name: "hiding an element hides it on that site and it can be shown again", wait: 14 * time.Second,
 			do: func(a *app) { a.hideOverlay(); a.activate(tabWith(a, "Alpha")) },
