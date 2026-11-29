@@ -52,10 +52,11 @@ current Arch). Full steps and package names: [docs/install.md](docs/install.md).
 
 ### Windows
 
-Fasty 1.2.0 for Windows 10 and 11 (x64) lives in [`windows/`](windows/). It is a separate Go module that
+Fasty 1.4.0 for Windows 10 and 11 (x64) lives in [`windows/`](windows/). It is a separate Go module that
 draws pages with Microsoft Edge WebView2 inside the same window design as Linux, so it does not use WebKit
-and does not change anything on Linux. It adds voice search, and is still missing some Linux features
-(extensions, picture in picture and others). What matches, what is missing, how it was tested, and how to
+and does not change anything on Linux. It adds offline voice search and checks GitHub for updates, and is
+still missing some Linux features (extensions and others). Download the installer from the
+[releases page](https://github.com/fasthand-studio/FastyBrowser/releases). What matches, what is missing, how it was tested, and how to
 build it: [docs/windows.md](docs/windows.md).
 
 ## Keyboard shortcuts

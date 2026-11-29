@@ -1,7 +1,7 @@
 # Fasty for Windows
 
 The Windows build lives in `windows/`. It is a separate Go module (`fastybrowser-windows`), so the Linux
-build in `src/` is not touched by it and does not need it. Current version: **1.3.0**.
+build in `src/` is not touched by it and does not need it. Current version: **1.4.0**.
 
 ## What it is
 
@@ -17,8 +17,9 @@ Pages are drawn by Chromium here, so the Linux statement "no Chromium" does not 
 - Windows 10 or Windows 11, 64-bit (x64). WebView2 supports both; **only Windows 11 has been tested**.
 - The Microsoft Edge WebView2 Runtime (already on Windows 11 and up-to-date Windows 10):
   <https://go.microsoft.com/fwlink/p/?LinkId=2124703>.
-- For voice search: a microphone and the speech recognizer that ships with Windows (English US is
-  installed by default; others via Settings, Time & language, Speech).
+- For voice search: a microphone. The speech engine (whisper.cpp) is part of the installer; the speech
+  model (56 MB English, or 181 MB for better accuracy and other languages) is downloaded once, on first use,
+  with a pinned checksum.
 - No administrator rights are needed; the installer installs for the current user.
 
 ## Same as Linux
@@ -28,14 +29,16 @@ Pages are drawn by Chromium here, so the Linux statement "no Chromium" does not 
 | Tabs down the left, or across the top (`Ctrl+Shift+S`) | Yes, same layout, colours, sizes and light/dark palette |
 | Resizable sidebar, fold it away (`Ctrl+S`), peek when folded | Yes (drag the edge; move the pointer to the left edge to peek) |
 | Pinned tabs as tiles, drag to reorder | Yes |
-| Spotlight: a search pop-up over the page (`Ctrl+T`, `Ctrl+L`, `Ctrl+K`, click the address field) | Yes, as a glass pop-up over a blurred picture of the page |
+| Spotlight: a search pop-up over the page (`Ctrl+T`, `Ctrl+L`, `Ctrl+K`, click the address field) | Yes, a pop-up over the page, which is dimmed (no blur), as on Linux |
 | Suggestions from tabs, bookmarks, history | Yes |
 | Private tabs (`Ctrl+Shift+N`) | Yes: each is its own profile, deleted when the tab closes |
 | Reopen closed tab, duplicate tab, jump to tab `Ctrl+1` to `9` | Yes |
 | Bookmarks, history | Yes (own pages, search, remove), bookmark import from an HTML file |
 | Sleeping tabs (5 minutes by default) | Yes |
 | Session restore | Yes (pinned tabs included) |
-| Shield (ad and tracker blocking), pause it per site | Yes, with host lists (see below) |
+| Shield (ad and tracker blocking), pause it per site | Yes: EasyList and EasyPrivacy rules plus the hosts list (see below) |
+| Menu (three dots) | The same items as Linux; everything else is in Settings |
+| Downloads button and panel, site-info card, loading line, link address at the bottom | Yes |
 | Hide Something / What Is Hidden Here (`Ctrl+Shift+H`, `Ctrl+Shift+U`) | Yes: click an element to hide it on that site, bring it back in Settings |
 | Clean links (strip `utm_*`, `fbclid` ...) | Yes |
 | Reading mode (`Ctrl+Shift+R`) | Yes, the Linux `reader.js` |
@@ -48,49 +51,66 @@ Pages are drawn by Chromium here, so the Linux statement "no Chromium" does not 
 
 ### Settings
 
-Opens as a pop-up in the middle of the window (`Ctrl+,` or the menu), over the blurred page.
+Opens as a pop-up in the middle of the window (`Ctrl+,` or the menu), over the dimmed page.
 
 - **General**: search engine (the eight Linux engines plus a custom address with `%s`), appearance
   (system, light, dark), tabs down the left or across the top, sidebar width, default page zoom, restore tabs
   on start, sleep time for unused tabs, smooth scrolling and hardware acceleration (next launch), make Fasty
   the default browser (opens Windows' Default apps), downloads folder.
-- **Privacy**: Shield on or off, the extended list, clean links, sites where Shield is paused, hidden elements
-  per site, clear everything (history now; cookies and cache are deleted when Fasty restarts), import bookmarks.
+  Also here: accent colour (Windows accent, blue, purple, green, orange, red, graphite), voice language and
+  quality (and the model download), the Downloads folder and panel, and Updates.
+- **Privacy**: Shield on or off, EasyList, EasyPrivacy and the extended hosts list, clean links, sites where
+  Shield is paused, hidden elements per site, clear everything (history now; cookies and cache are deleted when
+  Fasty restarts), import bookmarks, the Authenticator.
 - **Open Source**: the licenses of what Fasty uses.
 - **About**: version and what draws the pages.
+
+**Updates.** Fasty asks GitHub (`fasthand-studio/FastyBrowser`, releases tagged `windows-v*`) once a day, if
+allowed, whether a newer version exists. "Update now" downloads the installer, checks its SHA-256 against
+`SHA256SUMS-windows.txt` from the same release, and runs it quietly; Fasty restarts on the new version. A file
+that does not match is deleted, not run.
+
+**Shield.** Rules in the EasyList format (network rules with `$script`, `$image`, `$third-party`, `$domain=`,
+exceptions `@@`, and element-hiding rules) are read from `easylist.txt` and `easyprivacy.txt`, downloaded from
+`easylist.to` and refreshed weekly. Rules that need a scripting engine (scriptlets, redirects, `:has-text`) are
+skipped rather than guessed. Matching takes about a microsecond per request with 60,000 rules.
 
 ## New on Windows
 
 **Voice search.** The microphone button in Spotlight and in the address field opens voice search inside the
-glass pop-up. It uses the Dictation Dune component: your voice level is a mound of glyphs at the bottom of
+pop-up. It uses the Dictation Dune component: your voice level is a mound of glyphs at the bottom of
 the box and each recognised word flies out of it into the text. Stop talking (or press stop) and it searches.
-The words come from the speech recognizer that ships with Windows, running on the PC: no audio and no text
-leave the computer (`windows/voice/voice.ps1`). Chromium's own web speech service does not work inside
-WebView2 (it answers "network"), which is why the Windows recognizer is used. Accuracy is that of the
-Windows recognizer, which is good for short phrases and weaker than cloud services.
+The page records the microphone, and the open Whisper model (whisper.cpp, MIT) runs on the PC and turns it
+into words: no audio and no text leave the computer after the one-time model download. It listens until you
+pause, shows words as it decodes, and reports plainly if the microphone is muted, missing, or blocked by
+Windows privacy settings (with a button to open the right Settings page). If the engine files are missing it
+falls back to the recognizer that ships with Windows (`windows/voice/voice.ps1`), which is much less accurate.
 
 ## Not done yet (compared with Linux)
 
-Extensions, the agent socket, GPU video decoding setting, the adblock-rust engine (Shield uses host lists,
-which block less than EasyList rules), a downloads panel and a choice of downloads folder (WebView2 handles
-downloads and saves to Downloads), tracking-prevention and spellcheck switches, the Authenticator's PIN,
-import and export, passkey management, auto-update, ARM64, and code signing.
+Extensions, the agent socket, GPU video decoding setting, scriptlet-based ad blocking (YouTube ads that are
+removed by scripts), a choice of downloads folder (WebView2 saves to Downloads), tracking-prevention and
+spellcheck switches, the Authenticator's PIN, import and export, passkey management, ARM64, and code signing.
 
 ## Tested
 
-`fasty.exe --selftest` starts the real app against a local web server and checks 33 things: page loading and
+`fasty.exe --selftest` starts the real app against a local web server and checks 34 things: page loading and
 titles, Shield blocking, `window.open`, address input, back and forward, `javascript:` input being searched,
-the glass Spotlight and its page snapshot, suggestions, opening from Spotlight in a new tab and in the current
+the Spotlight and its page snapshot, suggestions, opening from Spotlight in a new tab and in the current
 tab, reading mode, bookmarks, history, bookmark import, the Authenticator (code and encrypted file), pinning,
 private Spotlight and private tabs (no history), reopen closed tab, the Settings pop-up and the top layout,
 a custom search address, folding and peeking the sidebar, voice search receiving words inside Spotlight,
+the microphone being recorded and streamed to the speech engine (a real input device, opt-in with
+`FASTY_SELFTEST_MIC=1`; skipped otherwise),
 hiding and showing elements, the picker, picture in picture and page zoom being present, pausing Shield for one
 site, full screen, sleeping and waking tabs, clearing browsing data, session saving, and closing every tab.
 All pass on Windows 11 (build 26300).
 
 Unit tests cover address handling, search engines, settings, Shield, bookmarks, history, suggestions, hidden
-elements, bookmark import and TOTP against the RFC 6238 test vectors. An integration test has Windows
-synthesize a sentence and checks that the voice helper recognises it ("Search for cheap flights to London").
+elements, bookmark import, TOTP against the RFC 6238 test vectors, the EasyList engine, the update version
+logic, the downloads list and the voice activity detector. An opt-in integration test feeds a recorded
+sentence to the real Whisper engine ("Search for cheap flights to London" is heard correctly in about a
+second on a desktop CPU).
 
 The installer was installed, run (self-test from the installed copy) and uninstalled with nothing left behind.
 
